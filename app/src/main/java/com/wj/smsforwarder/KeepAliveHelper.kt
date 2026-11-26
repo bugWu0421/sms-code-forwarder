@@ -27,15 +27,15 @@ object KeepAliveHelper {
         OTHER
     }
 
-    fun brand(): Brand {
-        val m = (Build.MANUFACTURER ?: "").lowercase()
-        val b = (Build.BRAND ?: "").lowercase()
+    fun brand(manufacturer: String = Build.MANUFACTURER, brand: String = Build.BRAND): Brand {
+        val m = manufacturer.lowercase()
+        val b = brand.lowercase()
         val both = "$m $b"
         return when {
-            "xiaomi" in both || "redmi" in both -> Brand.XIAOMI
+            "xiaomi" in both || "redmi" in both || "poco" in both -> Brand.XIAOMI
             "huawei" in both -> Brand.HUAWEI
             "honor" in both || "hihonor" in both -> Brand.HONOR
-            "oppo" in both || "oneplus" in both || "realme" in both -> Brand.OPPO
+            "oplus" in both || "oppo" in both || "oneplus" in both || "realme" in both -> Brand.OPPO
             "vivo" in both || "iqoo" in both -> Brand.VIVO
             "samsung" in both -> Brand.SAMSUNG
             "meizu" in both -> Brand.MEIZU
@@ -45,13 +45,13 @@ object KeepAliveHelper {
 
     /** 按钮文案（按本机品牌给出，OTHER 显示通用文案） */
     fun buttonLabel(): String = when (brand()) {
-        Brand.XIAOMI -> "③ 允许自启动（小米/红米必做，否则息屏后不转发）"
+        Brand.XIAOMI -> "③ 自启动设置（小米/红米/POCO）"
         Brand.HUAWEI, Brand.HONOR -> "③ 允许自启动（华为/荣耀必做，否则息屏后不转发）"
         Brand.OPPO -> "③ 允许自启动（OPPO/一加/真我必做，否则息屏后不转发）"
         Brand.VIVO -> "③ 允许自启动（vivo/iQOO 必做，否则息屏后不转发）"
         Brand.SAMSUNG -> "③ 后台运行设置（三星：解除深度睡眠限制）"
         Brand.MEIZU -> "③ 允许自启动（魅族必做，否则息屏后不转发）"
-        Brand.OTHER -> "③ 允许自启动/后台运行（国产系统必做）"
+        Brand.OTHER -> "③ 查看本机应用设置（电池与后台运行）"
     }
 
     /**
@@ -108,15 +108,21 @@ object KeepAliveHelper {
             } catch (_: Exception) { }
         }
 
-        // 通用兜底：本应用详情页，任何 ROM 都能进，从里面手动找"电池/自启动"
+        // 未识别的品牌和删除了私有设置页的 ROM 都使用 Android 系统入口。
         return try {
             context.startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-            "未找到「${brandName()}」专属设置页，已打开应用详情页：请在其中找到「自启动/电池」，允许后台运行"
+            "已打开应用详情。若锁屏后漏收，请查看电池或后台运行设置。"
         } catch (_: Exception) {
-            "请到 系统设置 → 应用 → ${brandName()}对应选项 中手动允许自启动"
+            try {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                "请在应用列表选择「短信验证码转发」，查看电池与后台运行选项"
+            } catch (_: Exception) {
+                "请到系统设置 → 应用 → 短信验证码转发，查看电池与后台运行选项"
+            }
         }
     }
 
@@ -129,17 +135,6 @@ object KeepAliveHelper {
         Brand.SAMSUNG -> "电池 → 后台使用限制 → 把本应用从「深度休眠」列表移除"
         Brand.MEIZU -> "后台管理里允许本应用自启动与后台运行"
         Brand.OTHER -> "允许本应用自启动与后台运行"
-    }
-
-    private fun brandName(): String = when (brand()) {
-        Brand.XIAOMI -> "小米/红米"
-        Brand.HUAWEI -> "华为"
-        Brand.HONOR -> "荣耀"
-        Brand.OPPO -> "OPPO/一加/真我"
-        Brand.VIVO -> "vivo/iQOO"
-        Brand.SAMSUNG -> "三星"
-        Brand.MEIZU -> "魅族"
-        Brand.OTHER -> "本机"
     }
 
     private fun cn(pkg: String, cls: String) = ComponentName(pkg, cls)

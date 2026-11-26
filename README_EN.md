@@ -11,7 +11,9 @@ Forwards incoming **verification-code SMS** on Android to a **Lark/Feishu group 
 - **Chinese OEM keep-alive adaptation** — detects Xiaomi/Huawei/Honor/OPPO/OnePlus/Realme/vivo/iQOO/Samsung/Meizu and deep-links to each vendor's autostart/background settings page (the #1 cause of missed forwards is background process freezing)
 - **Engineering details** — long-SMS concatenation, 10-min dedup, weak-network retry (3 attempts), write-and-read-back config verification, ADB-based SMS simulation for testing
 
-Android 7.0+ only (iOS does not expose SMS to third parties).
+Requires Android 6.0+ and a device with SMS reception. The app also recognizes POCO
+and OPLUS identifiers and falls back to Android app settings on unknown devices.
+See the [compatibility test report](docs/兼容性验证.md) for measured coverage.
 
 ## Build
 

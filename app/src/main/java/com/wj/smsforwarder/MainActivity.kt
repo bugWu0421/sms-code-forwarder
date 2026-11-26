@@ -2,6 +2,7 @@ package com.wj.smsforwarder
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.telephony.TelephonyManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioButton
@@ -64,7 +66,6 @@ class MainActivity : Activity() {
 
         requestPerms()   // 首次打开自动申请权限，减少配置遗漏
         updateHints()
-        startForwardService()
     }
 
     /** 拉起常驻前台服务，防止息屏/清理后进程被冻结收不到短信 */
@@ -166,8 +167,7 @@ class MainActivity : Activity() {
 
     private fun requestPerms() {
         val wanted = mutableListOf(
-            Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.READ_SMS
+            Manifest.permission.RECEIVE_SMS
         )
         if (Build.VERSION.SDK_INT >= 33) {
             wanted += Manifest.permission.POST_NOTIFICATIONS
@@ -198,7 +198,17 @@ class MainActivity : Activity() {
         val notifOk = Build.VERSION.SDK_INT < 33 ||
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         tvPerm.text = buildString {
+            if (getSystemService(TelephonyManager::class.java)?.isSmsCapable != true) {
+                appendLine("⚠️ 系统报告本机不支持短信，请确认设备有短信功能")
+            }
             appendLine(if (smsOk) "✅ 短信权限已授予" else "❌ 短信权限未授予，请点「授权短信权限」")
+            if (Build.VERSION.SDK_INT >= 28 &&
+                getSystemService(ActivityManager::class.java).isBackgroundRestricted) {
+                appendLine("⚠️ 系统已限制本应用后台运行，请在应用设置中检查电池选项")
+            }
+            if (Build.VERSION.SDK_INT >= 37) {
+                appendLine("Android 17 及以上可能延迟投递受保护的验证码短信。")
+            }
             append(if (batteryOk) "✅ 已忽略电池优化" else "⚠️ 未加入电池优化白名单（点下方②）")
             if (!notifOk) appendLine("　⚠️ 通知权限未授予")
         }
