@@ -4,6 +4,8 @@ Forwards incoming **verification-code SMS** on Android to a **Lark/Feishu group 
 
 [中文文档](README.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
+**v1.5 test build** · All 12 Android emulators forwarded SMS with the screen off and after reboot and unlock. In forced deep idle, Android 6 missed the 45-second window. A fresh SMS arrived after a battery exemption. [Results by API level and reproduction steps](docs/v1.5-emulator-results.md)
+
 ## Highlights
 
 - **Zero third-party dependencies** — pure Android SDK, ~800KB APK, fully auditable
