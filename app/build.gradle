@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId "com.wj.smsforwarder"
-        minSdk 24
+        minSdk 23
         targetSdk 34
-        versionCode 5
-        versionName "1.4"
+        versionCode 6
+        versionName "1.5"
     }
 
     buildTypes {
@@ -33,4 +33,5 @@ android {
 
 // 零第三方依赖：只用 Android 自带 API，任何环境都能编译
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
 }

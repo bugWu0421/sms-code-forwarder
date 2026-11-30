@@ -12,7 +12,7 @@
 
 ## 权限用途
 
-- `RECEIVE_SMS` / `READ_SMS`：接收新短信广播，这是本应用的核心功能，没有它无法工作
+- `RECEIVE_SMS`：接收新短信广播。应用无需读取短信收件箱。
 - `INTERNET` / `ACCESS_NETWORK_STATE`：把短信内容发到你配置的地址
 - `POST_NOTIFICATIONS`：显示"转发服务运行中"常驻通知（Android 13+）
 - `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` / 前台服务 / `RECEIVE_BOOT_COMPLETED`：防止系统冻结进程导致漏转发、重启后自动恢复
